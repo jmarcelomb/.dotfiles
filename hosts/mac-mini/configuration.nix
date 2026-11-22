@@ -63,7 +63,7 @@
         ''
           sleep 20
           boot=$(/usr/sbin/sysctl -n kern.boottime | sed 's/[^0-9]*\([0-9]\{1,\}\).*/\1/')
-          [ $(( $(/bin/date +%s) - boot )) -lt 600 ] && exec /usr/bin/shortcuts run 'Bloquear ecrã'
+          [ $(( $(/bin/date +%s) - boot )) -lt 600 ] && exec /usr/bin/shortcuts run 'Bloquear o ecrã'
           exit 0
         ''
       ];
