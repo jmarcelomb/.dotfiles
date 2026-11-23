@@ -54,7 +54,10 @@ in
       Label = "io.hindsight.hermes";
       RunAtLoad = true;
       KeepAlive = true; # restart on crash
-      ProcessType = "Background";
+      # Background QoS pins the daemon to the efficiency cores. The reranker is
+      # CPU-bound: the same batch of 60 pairs took 26 s under `taskpolicy -b`
+      # and 1 s at normal priority (M2 Pro), so a recall cost 30 s instead of 3.
+      ProcessType = "Standard";
       StandardOutPath = "${cfg.logDir}/launchd.out.log";
       StandardErrorPath = "${cfg.logDir}/launchd.err.log";
     };
