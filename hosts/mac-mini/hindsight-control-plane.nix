@@ -19,7 +19,7 @@ let
   cfg = {
     host = "127.0.0.1";
     port = 19177;
-    version = "1.2.1";
+    version = "1.3.0";
     apiUrl = "http://127.0.0.1:9177";
     logDir = "${homeDirectory}/.hindsight/profiles";
     node = pkgs.nodejs;
