@@ -31,6 +31,15 @@ in
     inherit homeDirectory;
     stateVersion = homeStateVersion;
     sessionVariables = sharedEnv.userVariables;
+
+    # Every host follows nixpkgs-unstable and home-manager's unstable
+    # branch. Right after a release branch-off the two report different
+    # versions for days or weeks (nixpkgs-unstable says 27.05 while
+    # home-manager-unstable still says 26.11), and the release check
+    # warns about a pair that is mismatched by construction. Re-enable
+    # if nixpkgs is ever pinned to a release branch home-manager does
+    # not follow.
+    enableNixpkgsReleaseCheck = false;
   };
   programs.home-manager.enable = true;
 }
