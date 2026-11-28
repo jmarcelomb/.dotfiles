@@ -34,6 +34,7 @@
     # Jellyfin media server (native build: VideoToolbox transcoding; media
     # over NFS from the TrueNAS pool)
     ./jellyfin.nix
+    ./sabnzbd.nix
   ];
 
   # Host-specific configuration

@@ -59,6 +59,7 @@
       "vlc"
 
       "transmission"
+      "sabnzbd" # usenet downloader for manual grabs; see hosts/mac-mini/sabnzbd.nix
     ];
   };
 }
