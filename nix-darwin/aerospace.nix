@@ -56,6 +56,7 @@
             alt-9 = "workspace 9";
             alt-0 = "workspace 10";
             alt-b = "workspace B";
+            alt-g = "workspace G";
             alt-s = "workspace S";
             alt-t = "workspace T";
             alt-a = "workspace A";
@@ -103,6 +104,10 @@
             alt-shift-b = [
               "move-node-to-workspace B"
               "workspace B"
+            ];
+            alt-shift-g = [
+              "move-node-to-workspace G"
+              "workspace G"
             ];
             alt-shift-s = [
               "move-node-to-workspace S"
@@ -211,6 +216,7 @@
         "9" = "secondary";
         "10" = "secondary";
         "B" = "secondary";
+        "G" = "main";
         "S" = "secondary";
         "T" = "secondary";
         "A" = "secondary";
@@ -229,6 +235,10 @@
         {
           "if".app-id = "com.kagi.kagimacOS";
           run = [ "move-node-to-workspace 1" ];
+        }
+        {
+          "if".app-id = "com.google.Chrome";
+          run = [ "move-node-to-workspace G" ];
         }
         {
           "if".app-id = "net.cozic.joplin-desktop";

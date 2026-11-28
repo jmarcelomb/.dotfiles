@@ -10,7 +10,7 @@
 source "$CONFIG_DIR/helpers/theme.sh"
 
 ICONS_DIR="$CONFIG_DIR/icons"
-WORKSPACES=(1 2 3 4 5 6 7 8 9 10 A B S T)
+WORKSPACES=(1 2 3 4 5 6 7 8 9 10 A B G S T)
 MAX_APP_ICONS=3
 
 FOCUSED="$(aerospace list-workspaces --focused)"

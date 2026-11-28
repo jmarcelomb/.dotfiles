@@ -41,7 +41,7 @@ sketchybar --add event aerospace_workspace_change
 sketchybar --add item ws_l left --set ws_l icon=" " label.drawing=off
 
 # Fixed order, independent of which workspaces AeroSpace has created so far.
-WORKSPACES=(1 2 3 4 5 6 7 8 9 10 A B S T)
+WORKSPACES=(1 2 3 4 5 6 7 8 9 10 A B G S T)
 MAX_APP_ICONS=3
 
 for sid in "${WORKSPACES[@]}"; do
