@@ -35,3 +35,16 @@ rex.set("resume.trust.hermes", {
 -- search landed. cmd+up does the same thing without a prefix; cmd+down goes
 -- forward.
 rex.bind("ctrl+b>shift+s", "client.prompt.previous")
+
+-- tmux's prefix+v entered copy mode already at the last prompt, which is the
+-- only way to get there in Rex: copy mode takes the keyboard, so client
+-- shortcuts such as cmd+up do not fire inside it. Jump first, then enter.
+rex.action{
+  name = "prompt_copy",
+  title = "Copy Mode at Previous Prompt",
+  run = function(ctx, args)
+    rex.client.queue("client.prompt.previous", {})
+    rex.client.queue("pane.copy_mode.enter", {})
+  end,
+}
+rex.bind("ctrl+b>v", "prompt_copy")
