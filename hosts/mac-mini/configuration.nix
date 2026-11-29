@@ -35,6 +35,8 @@
     # over NFS from the TrueNAS pool)
     ./jellyfin.nix
     ./sabnzbd.nix
+    # newsyslog rotation for the netbird daemon logs (stdout grew to 3.3 GB)
+    ./netbird-log.nix
   ];
 
   # Host-specific configuration
