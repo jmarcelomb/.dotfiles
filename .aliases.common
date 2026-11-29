@@ -4,6 +4,11 @@
 export MANPAGER="sh -c 'awk '\''{ gsub(/\x1B\[[0-9;]*m/, \"\", \$0); gsub(/.\x08/, \"\", \$0); print }'\'' | bat -p -lman'"
 export XDG_CONFIG_HOME="$HOME/.config"
 
+# Rex runs libghostty and paints the kitty graphics protocol, but exports
+# TERM_PROGRAM=rex, so CLIs fall back to half-blocks (pixelated Hermes pet).
+# Claim ghostty inside a Rex block; every other terminal is left alone.
+test -n "$REX_BLOCK" && export TERM_PROGRAM=ghostty
+
 alias yt='uvx yt-dlp'
 
 ## tmux aliases
