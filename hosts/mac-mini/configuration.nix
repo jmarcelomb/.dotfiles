@@ -37,6 +37,9 @@
     ./sabnzbd.nix
     # newsyslog rotation for the netbird daemon logs (stdout grew to 3.3 GB)
     ./netbird-log.nix
+    # Keep macOS Accessibility / Automation grants alive across rebuilds
+    # (tool-runner python moves on every Hermes toolchain update)
+    ./tcc-accessibility.nix
   ];
 
   # Host-specific configuration
