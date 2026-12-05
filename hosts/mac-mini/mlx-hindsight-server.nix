@@ -1,8 +1,11 @@
-# Dedicated Hindsight extraction server (mlx_lm.server, gemma-4-e2b-it-4bit).
+# Dedicated Hindsight extraction server (mlx_lm.server, Qwen3.5-9B-4bit).
 #
-# 2026-10-30 bench (3 real retain chunks, solo, real Hindsight prompt):
-# gemma-4-e2b-it-4bit with thinking 31-38s/chunk vs Qwen3.5-9B no-think
-# 45-86s — and it decouples Hindsight's retains from Hermes chat entirely.
+# 2026-11-09: model switched to Qwen3.5-9B-4bit after an end-to-end bench
+# (4 real bank documents through the live pipeline): Qwen produced the
+# deepest causal detail with the fewest junk units; gemma-4-e2b was faster
+# (2026-10-30 bench: 31-38s/chunk thinking vs Qwen 45-86s) but quality wins,
+# and it frees the e2b weights. Still a dedicated server: retains stay
+# decoupled from Hermes chat.
 # Every failure mode of 2026-10-29 (thinking retains monopolizing the
 # single-slot 9B behind the priority proxy, starving Telegram for 78 min)
 # came from the two consumers sharing one server. E2B weights ~3.4 GB sit
@@ -16,7 +19,7 @@
 
 let
   cfg = {
-    model = "mlx-community/gemma-4-e2b-it-4bit";
+    model = "mlx-community/Qwen3.5-9B-4bit";
     host = "127.0.0.1";
     port = 8085;
     bin = "${homeDirectory}/.local/bin/mlx_lm.server";
