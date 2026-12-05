@@ -261,6 +261,10 @@
           run = [ "move-node-to-workspace 2" ];
         }
         {
+          "if".app-id = "dev.herdr.app";
+          run = [ "move-node-to-workspace 2" ];
+        }
+        {
           "if".app-id = "com.vmware.fusion";
           run = [ "move-node-to-workspace 3" ];
         }
