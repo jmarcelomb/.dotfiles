@@ -1,6 +1,6 @@
 # SABnzbd for manual (non-arr) usenet downloads on this machine.
 #
-# The arr stack keeps using the SABnzbd app on TrueNAS (192.168.0.235:30055);
+# The arr stack keeps using the SABnzbd app on TrueNAS (<truenas-ip>:30055);
 # this is a second, independent instance so Marcelo can grab software, ebooks
 # and other one-off things like he does with Transmission. Same theCubeNet
 # provider account (50 SSL connections are per-plan, shared with the NAS
