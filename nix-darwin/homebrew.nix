@@ -33,6 +33,10 @@
       "keycastr"
       "obs"
       "raycast"
+      # remote desktop; declared here because a manually installed copy was
+      # uninstalled by onActivation.cleanup = "uninstall" (brew bundle prunes
+      # casks missing from this list)
+      "rustdesk"
 
       "font-sketchybar-app-font"
       "font-sauce-code-pro-nerd-font"
