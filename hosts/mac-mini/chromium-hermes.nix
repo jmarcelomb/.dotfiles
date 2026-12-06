@@ -1,4 +1,4 @@
-# Browser dedicado ao Hermes: Brave com CDP sempre disponível (:9222).
+# Browser dedicado ao Hermes: Chrome com perfil próprio, CDP :9222.
 #
 # Porqué um browser separado em vez do Chrome do utilizador:
 #   - O Chrome 136+ bloqueia --remote-debugging-port no PERFIL POR OMISSÃO
@@ -7,14 +7,12 @@
 #   - Perfil dedicado = acesso limitado ao que a tarefa precisa: as sessões
 #     que o Marcelo faz neste browser (ex.: Google para Takeout) ficam cá
 #     dentro e o raio de blast não inclui as outras sessões dele.
-#   - O ícone do Brave distingue à vista o browser do Hermes do Chrome
-#     pessoal.
 #
-# O Brave vem do brew cask (o cask chromium está desativado por Gatekeeper
-# desde 2026-09 e o nixpkgs#chromium não existe em darwin; ver
-# nix-darwin/homebrew.nix). O perfil vive em ~/.chrome-hermes (não gerido
-# pelo nix: cookies e estado). Porta 9222 ocupa-a uma só instância; não
-# arrancar outra com o mesmo porto.
+# Usa o mesmo Google Chrome.app do sistema, mas com perfil à parte em
+# ~/.chrome-hermes (não gerido pelo nix: cookies e estado) — o Chrome 136+
+# recusa a flag com o user-data-dir por omissão. Distinguir das janelas
+# pessoais: dar nome/cor ao perfil em chrome://settings/manageProfile.
+# Porta 9222 ocupa-a uma só instância; não arrancar outra com o mesmo porto.
 #
 # launchd: RunAtLoad arranca com o login; KeepAlive=false para respeitar
 # quem fecha a janela à mão. `open -g` para não roubar o foco.
@@ -31,7 +29,7 @@ in
         "/usr/bin/open"
         "-g"
         "-a"
-        "/Applications/Brave Browser.app"
+        "/Applications/Google Chrome.app"
         "--args"
         "--remote-debugging-port=9222"
         "--user-data-dir=${profileDir}"
