@@ -56,7 +56,9 @@
 
       "google-chrome"
 
-      "chromium"
+      # browser dedicado ao Hermes (CDP :9222); o cask chromium está desativado
+      # no Homebrew (Gatekeeper) e o nixpkgs#chromium não existe em darwin
+      "brave-browser"
 
       "ghostty"
 
