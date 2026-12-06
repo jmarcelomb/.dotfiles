@@ -56,6 +56,8 @@
 
       "google-chrome"
 
+      "chromium"
+
       "ghostty"
 
       "inkscape"

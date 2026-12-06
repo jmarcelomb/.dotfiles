@@ -34,6 +34,8 @@
     # Jellyfin media server (native build: VideoToolbox transcoding; media
     # over NFS from the TrueNAS pool)
     ./jellyfin.nix
+    # Chromium dedicado ao Hermes (CDP :9222, perfil ~/.chrome-hermes)
+    ./chromium-hermes.nix
     ./sabnzbd.nix
     # newsyslog rotation for the netbird daemon logs (stdout grew to 3.3 GB)
     ./netbird-log.nix
