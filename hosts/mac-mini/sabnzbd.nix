@@ -20,10 +20,12 @@
   user,
   homeDirectory,
   ...
-}: let
+}:
+let
   configDir = "${homeDirectory}/server/sabnzbd";
   logDir = "${homeDirectory}/Library/Logs/sabnzbd";
-in {
+in
+{
   system.activationScripts.extraActivation.text = ''
     mkdir -p "${configDir}" "${logDir}"
     chown "${user}:staff" "${configDir}" "${logDir}"

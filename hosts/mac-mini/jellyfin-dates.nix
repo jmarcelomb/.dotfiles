@@ -16,7 +16,8 @@
   pkgs,
   homeDirectory,
   ...
-}: {
+}:
+{
   launchd.user.agents.jellyfin-dates = {
     serviceConfig = {
       Label = "com.user.jellyfin-dates";
