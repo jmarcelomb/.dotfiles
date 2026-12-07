@@ -34,6 +34,8 @@
     # Jellyfin media server (native build: VideoToolbox transcoding; media
     # over NFS from the TrueNAS pool)
     ./jellyfin.nix
+    # DateCreated fixer for the NFS media tree (5 min, replaces the Hermes cron)
+    ./jellyfin-dates.nix
     # Chromium dedicado ao Hermes (CDP :9222, perfil ~/.chrome-hermes)
     ./chromium-hermes.nix
     ./sabnzbd.nix
