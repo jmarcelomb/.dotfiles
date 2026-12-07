@@ -12,6 +12,14 @@
       # computer_use) hangs while IOConsoleLocked = Yes. The display still
       # sleeps after 10 min (pmset), only the password prompt is gone.
       # Manual lock (Ctrl+Cmd+Q) still locks.
+      #
+      # WARNING: on macOS 27 these two keys are inert. `sysadminctl
+      # -screenLock status` still reports a 300 s delay and the session locks
+      # 5 min after the display sleeps, whatever askForPassword says. The
+      # effective switch has no nix-darwin option; set it once by hand:
+      #   sudo sysadminctl -screenLock off -password <admin>
+      # or System Settings > Lock Screen > Require password after the screen
+      # saver begins or the display turns off > Never.
       screensaver = {
         askForPassword = false;
         askForPasswordDelay = 0;
