@@ -15,8 +15,13 @@
     ./mlx-lm-server.nix
     ./mlx-lm-priority-proxy.nix
     ./mlx-vision-ondemand.nix
-    # Dedicated Hindsight extraction server (gemma-4-e2b-it-4bit, :8085)
-    ./mlx-hindsight-server.nix
+    # Dedicated Hindsight extraction server (:8085) REMOVED 2026-12-08:
+    # extraction is remote (deepseek via OpenRouter) since 2026-11-14, but
+    # this module kept re-arming a resident second Qwen3.5-9B (~5.5 GB
+    # wired) at every rebuild, squeezing the vision backend into Metal-OOM.
+    # To re-add the local fallback: re-import ./mlx-hindsight-server.nix
+    # and point HINDSIGHT_API_LLM_BASE_URL at 127.0.0.1:8085 (recipe in the
+    # local-llm-server skill).
     # LAN bridge exposing the local-models pause state to HA (:8086)
     ./mlx-local-models-bridge.nix
     # Firecrawl Local (:3002) local web_extract backend, no cloud key

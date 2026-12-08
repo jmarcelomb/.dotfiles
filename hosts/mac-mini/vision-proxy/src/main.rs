@@ -192,6 +192,16 @@ fn ensure_backend(cfg: &Cfg, state: &mut MutexGuard<State>) -> bool {
         .arg("127.0.0.1")
         .arg("--port")
         .arg(cfg.backend_port.to_string())
+        // Pixel ceiling. The Qwen3-VL/3.5 preprocessor has no default cap:
+        // a retina screenshot expands to ~8k visual tokens and can
+        // Metal-OOM the prefill next to the resident 9B. 4096000 px keeps
+        // every phone/FHD screenshot at native resolution (worst case ~4k
+        // visual tokens) and only resamples true monsters (4K screenshots,
+        // camera photos). Measured 2026-12-08 with PT-PT ground-truth
+        // images: no quality loss vs uncapped down to 589k on dense text,
+        // worst-case latency and prompt size halved under 9B contention.
+        .arg("--max-pixels")
+        .arg("4096000")
         .stdout(logf.map(Stdio::from).unwrap_or(Stdio::null()))
         .stderr(Stdio::null())
         .process_group(0)
