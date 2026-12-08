@@ -19,8 +19,6 @@
     ./mlx-hindsight-server.nix
     # LAN bridge exposing the local-models pause state to HA (:8086)
     ./mlx-local-models-bridge.nix
-    # Remote dashboard on the NetBird IP (phone app / browser extension)
-    ./hermes-dashboard.nix
     # Firecrawl Local (:3002) local web_extract backend, no cloud key
     ./firecrawl-local.nix
     # Hindsight memory daemon (profile hermes, pg0 hindsight-embed-hermes)
@@ -50,7 +48,7 @@
   # (Most config comes from nix-darwin/profiles/base.nix)
 
   # Automatic login at boot, so the user LaunchAgents (Hermes gateway, MLX
-  # proxies, Hindsight, dashboard) come up with nobody at the console.
+  # proxies, Hindsight) come up with nobody at the console.
   # macOS refuses automatic login while FileVault is on, so this only takes
   # effect after `sudo fdesetup disable` has finished decrypting the disk.
   # This writes the preference only; the stored password comes from the
