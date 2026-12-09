@@ -28,6 +28,9 @@
     ./firecrawl-local.nix
     # Hindsight memory daemon (profile hermes, pg0 hindsight-embed-hermes)
     ./hindsight-daemon.nix
+    # Immich ML server (:3003), called by the TrueNAS Immich app
+    ./immich-ml.nix
+
     # Hindsight control plane web UI (:19177), loopback only
     ./hindsight-control-plane.nix
     # Nightly pg_dump of the Hindsight pg0 DB (03:30, rotate 10 / 1GB)
