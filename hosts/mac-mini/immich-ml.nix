@@ -29,6 +29,10 @@ in
       # worker must outlive the TTL or it recycles first.
       export MACHINE_LEARNING_MODEL_TTL=1800
       export MACHINE_LEARNING_WORKER_TIMEOUT=2400
+      # CLIP textual (query tower): 42s cold load. With the model-TTL idle
+      # shutdown + KeepAlive respawn, without preload the FIRST smart search
+      # after an idle period waits the full load. Preloading moves it to spawn.
+      export MACHINE_LEARNING_PRELOAD__CLIP__TEXTUAL="ViT-SO400M-14-SigLIP2-378__webli"
       cd "${immichML}"
       # --extra cpu: CoreML is blocked by the det_10g crash/hang (see the
       # dated comment in constants.py); --exclude-newer-package openvino=
