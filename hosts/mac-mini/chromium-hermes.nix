@@ -28,6 +28,11 @@ in
       ProgramArguments = [
         "/usr/bin/open"
         "-g"
+        # `-n` força uma instância nova: sem ele, com o Chrome pessoal já aberto,
+        # o `open` limita-se a ativar essa instância, os `--args` são ignorados e
+        # a porta 9222 nunca aparece. Aconteceu a 12/12/2026: o CDP ficou em baixo
+        # a manhã toda com o Chrome do Marcelo a correr.
+        "-n"
         "-a"
         "/Applications/Google Chrome.app"
         "--args"
