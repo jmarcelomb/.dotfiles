@@ -42,6 +42,8 @@
     ./jellyfin.nix
     # DateCreated fixer for the NFS media tree (5 min, replaces the Hermes cron)
     ./jellyfin-dates.nix
+    # Vigia da caixa Gmail (poll de 20 s sobre history.list, fila + triagem)
+    ./gmail-watch.nix
     # Chromium dedicado ao Hermes (CDP :9222, perfil ~/.chrome-hermes)
     ./chromium-hermes.nix
     ./sabnzbd.nix
