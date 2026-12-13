@@ -1,10 +1,14 @@
 # Nightly backup of the Hindsight pg0 database (instance hindsight-embed-hermes).
 #
-# pg_dump from the pg0 installation into ~/.hindsight/backups, with the same
-# rotation policy as the work Mac's ~/.hindsight/backup-hindsight.sh: keep the
-# newest 10 hindsight-auto-* dumps, prune oldest past 1 GB total. Manual
-# hindsight-manual-* dumps are never touched. A failed dump never triggers
-# rotation, and a stopped pg0 is logged and skipped.
+# pg_dump from the pg0 installation into ~/.hindsight/backups, keeping the
+# newest 7 hindsight-auto-* dumps and pruning oldest past 16 GB total, but
+# never the newest dump. Manual hindsight-manual-* dumps are never touched.
+# A failed dump never triggers rotation, and a stopped pg0 is logged and
+# skipped. The old policy (10 dumps, 1 GB cap) self-destructed: the DB passed
+# 1 GB in Dec 2026, so the size rotation deleted each fresh ~1.9 GB dump the
+# same morning it was made and ~/.hindsight/backups stayed empty; the size
+# cap must always exceed MAX_COUNT x the dump size, and the newest dump is
+# pruned by count only, never by size.
 #
 # pg0 runs the instance on 127.0.0.1:5432 (see ~/.pg0/instances/
 # hindsight-embed-hermes/instance.json; port differs from the work Mac's 5433).
@@ -28,8 +32,8 @@ let
     PG_PORT="5432"
     PG_USER="hindsight"
     PG_DB="hindsight"
-    MAX_COUNT=10
-    MAX_SIZE_BYTES=1073741824  # 1 GB
+    MAX_COUNT=7   # one week of daily dumps (~2 GB each)
+    MAX_SIZE_BYTES=17179869184  # 16 GB; must exceed MAX_COUNT x dump size
 
     mkdir -p "$BACKUP_DIR" "$(dirname "$LOG_FILE")"
 
@@ -54,36 +58,46 @@ let
     SIZE=$(stat -f%z "$DUMP_FILE" 2>/dev/null || echo 0)
     log "Dump OK: $(echo "$SIZE" | awk '{printf "%.1f MB", $1/1048576}')"
 
-    # Rotation: keep newest MAX_COUNT, then prune by size up to MAX_SIZE_BYTES.
-    # Only ever touches hindsight-auto-* files.
+    # Rotation: keep newest MAX_COUNT, then prune by size up to MAX_SIZE_BYTES,
+    # never the newest dump (also runs under macOS's /bin/bash 3.2 via the
+    # temporary pre-rebuild plist, so no arrays and no nullglob). Only ever
+    # touches hindsight-auto-* files.
     cd "$BACKUP_DIR"
-    auto_dumps=($(ls -1t hindsight-auto-*.dump 2>/dev/null || true))
 
-    if (( ''${#auto_dumps[@]} > MAX_COUNT )); then
-      for f in "''${auto_dumps[@]:$MAX_COUNT}"; do
-        rm -f "$f"
-        log "ROTATE (count): removed $f"
+    count=0
+    for f in hindsight-auto-*.dump; do [ -e "$f" ] && count=$((count + 1)); done
+    if (( count > MAX_COUNT )); then
+      for f in $(ls -1t hindsight-auto-*.dump 2>/dev/null | tail -n +$((MAX_COUNT + 1))); do
+        if [ -e "$f" ]; then
+          rm -f "$f" || true
+          log "ROTATE (count): removed $f"
+        fi
       done
-      auto_dumps=("''${auto_dumps[@]:0:$MAX_COUNT}")
     fi
 
     total=0
-    for f in "''${auto_dumps[@]}"; do
-      total=$(( total + $(stat -f%z "$f" 2>/dev/null || echo 0) ))
+    for f in hindsight-auto-*.dump; do
+      [ -e "$f" ] && total=$(( total + $(stat -f%z "$f" 2>/dev/null || echo 0) ))
     done
 
     if (( total > MAX_SIZE_BYTES )); then
-      for (( i=''${#auto_dumps[@]}-1; i>=0; i-- )); do
+      # Prune oldest first, but never the newest dump: list is newest-first,
+      # tail -n +2 drops the newest, and awk reverses to oldest-first order.
+      prune_list=$(ls -1t hindsight-auto-*.dump 2>/dev/null | tail -n +2 \
+        | awk '{a[NR]=$0} END {for (i=NR; i>=1; i--) print a[i]}')
+      for f in $prune_list; do
         if (( total <= MAX_SIZE_BYTES )); then break; fi
-        f="''${auto_dumps[$i]}"
-        sz=$(stat -f%z "$f" 2>/dev/null || echo 0)
-        rm -f "$f"
-        total=$(( total - sz ))
-        log "ROTATE (size): removed $f"
+        if [ -e "$f" ]; then
+          sz=$(stat -f%z "$f" 2>/dev/null || echo 0)
+          rm -f "$f" || true
+          total=$(( total - sz ))
+          log "ROTATE (size): removed $f"
+        fi
       done
     fi
 
-    remaining=$(ls -1 hindsight-auto-*.dump 2>/dev/null | wc -l | tr -d ' ')
+    remaining=0
+    for f in hindsight-auto-*.dump; do [ -e "$f" ] && remaining=$((remaining + 1)); done || true
     log "Rotation done: $remaining auto backups remaining"
   '';
 in
