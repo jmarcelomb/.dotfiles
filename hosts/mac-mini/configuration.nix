@@ -33,8 +33,9 @@
 
     # Hindsight control plane web UI (:19177), loopback only
     ./hindsight-control-plane.nix
-    # Nightly pg_dump of the Hindsight pg0 DB (03:30, rotate 10 / 1GB)
+    # Nightly pg_dump of the Hindsight pg0 DB (03:30, rotate 7 / 16GB)
     ./hindsight-backup.nix
+    ./hermes-skew-restart.nix
     # Google Workspace CLI (gws) - admin tooling
     ./googleworkspace.cli.nix
     # Jellyfin media server (native build: VideoToolbox transcoding; media
