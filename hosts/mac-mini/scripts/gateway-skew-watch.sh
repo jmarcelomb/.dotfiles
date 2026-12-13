@@ -35,6 +35,7 @@ QUIET_MIN=11
 COMMIT_AGE_MIN=10
 MIN_GAP_MIN=30
 MAX_24H=3
+STALE_MAX_MIN=60
 
 stamp() { date '+%Y-%m-%d %H:%M:%S'; }
 log() { echo "$(stamp) $*" >> "$LOG"; }
@@ -76,17 +77,39 @@ boot_date=$(date -r "$boot_epoch" '+%Y-%m-%d %H:%M:%S %z' 2>/dev/null) || {
 boot_rev=$(git -C "$CHECKOUT" rev-list -1 --before="$boot_date" HEAD 2>/dev/null | cut -c1-10)
 [ -n "$boot_rev" ] || boot_rev=unknown
 if [ "$boot_rev" = "$disk_rev" ]; then
+  echo 0 > "$STATE/skew-ticks"
   log "CLEAN boot=$disk_rev"; exit 0
 fi
 log "SKEW detected boot=$boot_rev disk=$disk_rev"
 
 # --- quiet and busy gates ---------------------------------------------------
+# A gate that can never clear is a dead watchdog, so both busy probes below are
+# written to look only at real commands, and the managed-workers gate expires.
 busy=""
-if pgrep -f "hermes/hermes/installs/.*/environments/" >/dev/null 2>&1; then
+
+# Managed (cron/kanban) workers run almost permanently on this host: they are
+# restart-safe because the scheduler re-fires them, so they must delay a restart
+# but never cancel it. After STALE_MAX_MIN of continuous skew they stop gating.
+ticks=$(( $(cat "$STATE/skew-ticks" 2>/dev/null || echo 0) + 1 ))
+echo "$ticks" > "$STATE/skew-ticks"
+stale_min=$(( ticks * 5 / 60 ))
+if [ "$stale_min" -lt "$STALE_MAX_MIN" ] && pgrep -f "hermes/hermes/installs/.*/environments/" >/dev/null 2>&1; then
   busy="managed-workers"
 fi
-if [ -z "$busy" ] && pgrep -f "hermes .*(update|darwin-rebuild)" >/dev/null 2>&1; then
-  busy="update-or-rebuild"
+
+# `hermes update` / `darwin-rebuild` / nix builds only. The old pattern matched
+# the gateway's own `python -c` command line (it carries the source text, which
+# contains those words), which kept this gate busy forever.
+if [ -z "$busy" ]; then
+  ps -Ao pid=,command= 2>/dev/null | awk -v gw="$gw_pid" '
+    $1 == gw { next }
+    $0 ~ /python[0-9.]* -I -c |python[0-9.]* -c / { next }
+    {
+      line = $0
+      sub(/^[ \t]*[0-9]+[ \t]+/, "", line)
+      if (line ~ /(^|\/)(hermes|hermes_cli|hermes-agent|darwin-rebuild|nix|nix-build|nixos-rebuild)[ \t]+(update|switch|build|develop|boot)/ ||
+          line ~ /-m[ \t]+hermes_cli[ \t]+update/) { print "hit"; exit }
+    }' | grep -q hit && busy="update-or-rebuild"
 fi
 if [ -z "$busy" ]; then
   cutoff=$(date -v-${QUIET_MIN}M '+%Y-%m-%d %H:%M:%S' 2>/dev/null || date -d "$QUIET_MIN minutes ago" '+%Y-%m-%d %H:%M:%S')
@@ -113,6 +136,7 @@ fi
 log "SKEW restarting boot=$boot_rev disk=$disk_rev pid=$gw_pid"
 echo "$(stamp) boot=$boot_rev disk=$disk_rev pid=$gw_pid" >> "$STATE/restarts.log"
 date +%s > "$STATE/last-restart-epoch"
+echo 0 > "$STATE/skew-ticks"
 cd "$HERMES_HOME" || true
 "$CHECKOUT/.hermes/bin/hermes" gateway restart >> "$LOG" 2>&1
 rc=$?
