@@ -56,12 +56,18 @@ gw_pid=$(lsof -nP -iTCP:$GW_PORT -sTCP:LISTEN -t 2>/dev/null | head -1)
 [ -n "$gw_pid" ] || { log "SKIP no-gateway-listener"; exit 0; }
 etime_raw=$(ps -p "$gw_pid" -o etime= 2>/dev/null | tr -d ' ')
 [ -n "$etime_raw" ] || { log "SKIP no-etime pid=$gw_pid"; exit 0; }
+# BSD ps etime formats: [dd-]hh:mm:ss for >= 1 h, else mm:ss.
 if [ "$etime_raw" = *-* ]; then
   days="${etime_raw%%-*}"; rest="${etime_raw#*-}"
 else
   days=0; rest="$etime_raw"
 fi
-IFS=: read -r hh mm ss <<< "$rest"
+ncolons=$(awk -F: '{print NF-1}' <<< "$rest")
+if [ "$ncolons" -eq 1 ]; then
+  hh=0; IFS=: read -r mm ss <<< "$rest"
+else
+  IFS=: read -r hh mm ss <<< "$rest"
+fi
 elapsed=$(( days * 86400 + 10#$hh * 3600 + 10#$mm * 60 + 10#$ss ))
 boot_epoch=$(( now - elapsed ))
 boot_date=$(date -r "$boot_epoch" '+%Y-%m-%d %H:%M:%S %z' 2>/dev/null) || {
