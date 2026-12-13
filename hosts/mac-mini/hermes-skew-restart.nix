@@ -8,9 +8,10 @@
 # 2026-12-13 two commits within one afternoon left the gateway stale twice
 # while the iOS app's /model failed with unsupported_command. The watchdog
 # script is the module's own (scripts/gateway-skew-watch.sh baked into the
-# store); it gates on a clean tree, a settled commit, a quiet gateway log,
-# no managed workers, no update/rebuild in flight, and hard rate limits,
-# and evaluates every 5 minutes.
+# store); it gates on a clean tree, a settled commit, the checkout's own
+# live-update probe (update_lock, never a process-name match), no rebuild
+# running, no delegation transcript written recently, a quiet gateway log,
+# and hard rate limits, and evaluates every 5 minutes.
 #
 # Temporary pre-rebuild plumbing: the agent bootstraps an identical plist
 # pointing at the dotfiles copy, so protection is live before the next
