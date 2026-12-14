@@ -168,8 +168,10 @@ if [ -n "$busy" ]; then
 fi
 
 # --- rate limits -------------------------------------------------------------
+# The 30-min gap throttles ATTEMPTS (a refusal may repeat); the 24h budget
+# (restarts.log) counts only reloads that actually happened.
 last_r=0
-[ -f "$STATE/last-restart-epoch" ] && last_r=$(cat "$STATE/last-restart-epoch" 2>/dev/null)
+[ -f "$STATE/last-attempt-epoch" ] && last_r=$(cat "$STATE/last-attempt-epoch" 2>/dev/null)
 if (( now - last_r < MIN_GAP_MIN * 60 )); then
   log "SKEW wait rate-limit gap"; exit 0
 fi
@@ -180,11 +182,23 @@ if (( ${n24:-0} >= MAX_24H )); then
 fi
 
 # --- reload: the official CLI path, from outside the gateway ----------------
-log "SKEW reloading boot=$boot_rev disk=$disk_rev pid=$gw_pid"
-echo "$(stamp) boot=$boot_rev disk=$disk_rev pid=$gw_pid" >> "$STATE/restarts.log"
-date +%s > "$STATE/last-restart-epoch"
+# The CLI's own liveness gate is the final word and it is right: it refuses
+# when an in-process cron run or a session worker would be interrupted
+# (observed 2026-12-14: a Gmail triagem cron and a stuck dm process from
+# 19:13 blocked every overnight retry, and were protected as they should
+# be). A refusal consumes the 30-min attempt gap but never the 24h budget:
+# restarts.log counts reloads that actually happened, refusals go to
+# failed-reloads.log and the watcher keeps retrying on its attempt cadence.
+log "SKEW reload attempt boot=$boot_rev disk=$disk_rev pid=$gw_pid"
+date +%s > "$STATE/last-attempt-epoch"
 cd "$HERMES_HOME" || true
 "$CHECKOUT/.hermes/bin/hermes" gateway restart >> "$LOG" 2>&1
 rc=$?
-log "SKEW reload done rc=$rc"
+if [ "$rc" -eq 0 ]; then
+  echo "$(stamp) boot=$boot_rev disk=$disk_rev pid=$gw_pid rc=0" >> "$STATE/restarts.log"
+  log "SKEW reload done rc=0"
+else
+  echo "$(stamp) boot=$boot_rev disk=$disk_rev pid=$gw_pid rc=$rc" >> "$STATE/failed-reloads.log"
+  log "SKEW reload refused rc=$rc (CLI protected live sessions, or another error: output above)"
+fi
 exit 0
