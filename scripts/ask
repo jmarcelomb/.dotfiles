@@ -5,7 +5,7 @@
 # it is not ZDR and every prompt (including git diffs via gen_commit_msg)
 # would leave personal data on a provider without a retention policy.
 # DeepSeek flash is the cheap ZDR tier; GLM stays available via OPENCODE_MODEL.
-model="${OPENCODE_MODEL:-openrouter/deepseek/deepseek-v4.1-flash}"
+model="${OPENCODE_MODEL:-openrouter/~deepseek/deepseek-flash-latest}"
 
 # Guard against an autonomous agent picking the non-ZDR route by mistake.
 # Marcelo uses the coding plan deliberately; an agent should not.
