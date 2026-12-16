@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 
-# Default to the OpenRouter ZDR preset. Never default to zai-coding-plan:
+# Default to the OpenRouter ZDR route (cheapest endpoint pinned in
+# ~/.hermes/config.yaml -> provider_routing.models; presets deleted 2026-12-08). Never default to zai-coding-plan:
 # it is not ZDR and every prompt (including git diffs via gen_commit_msg)
 # would leave personal data on a provider without a retention policy.
 # DeepSeek flash is the cheap ZDR tier; GLM stays available via OPENCODE_MODEL.
-model="${OPENCODE_MODEL:-openrouter/@preset/deepseek-flash-1017}"
+model="${OPENCODE_MODEL:-openrouter/deepseek/deepseek-v4.1-flash}"
 
 # Guard against an autonomous agent picking the non-ZDR route by mistake.
 # Marcelo uses the coding plan deliberately; an agent should not.
