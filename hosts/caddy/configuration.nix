@@ -28,6 +28,8 @@
     # already tracked... except TLS certs + netbird identity, which
     # ./modules/backups.nix ships to chakra's backed-up tree nightly.
     ./modules/backups.nix
+    # Self-heal when the netbird-client container loses its Management stream.
+    ./modules/netbird-watchdog.nix
   ];
 
   networking.hostName = hostname;
