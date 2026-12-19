@@ -27,7 +27,17 @@ let
 
     BACKUP_DIR="${homeDirectory}/.hindsight/backups"
     LOG_FILE="${homeDirectory}/.hindsight/logs/backup.log"
-    PG_BIN="${homeDirectory}/.pg0/installation/18.1.0/bin"
+    # Resolve pg binaries from the instance manifest; a pinned version goes
+    # stale as soon as pg0 upgrades and every run then logs SKIP forever.
+    PG_BIN=""
+    PG_VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("version",""))' \
+      "${homeDirectory}/.pg0/instances/hindsight-embed-hermes/instance.json" 2>/dev/null || true)"
+    if [ -n "$PG_VERSION" ]; then
+      PG_BIN="${homeDirectory}/.pg0/installation/$PG_VERSION/bin"
+    fi
+    if [ -z "$PG_BIN" ] || [ ! -x "$PG_BIN/pg_dump" ]; then
+      PG_BIN="$(ls -d "${homeDirectory}"/.pg0/installation/*/bin 2>/dev/null | sort -V | tail -n 1)"
+    fi
     PG_HOST="127.0.0.1"
     PG_PORT="5432"
     PG_USER="hindsight"
