@@ -48,6 +48,9 @@ let
     mkdir -p "$BACKUP_DIR" "$(dirname "$LOG_FILE")"
 
     log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG_FILE"; }
+    # GNU stat -f means filesystem status, not format, so stat -f%z returns 0
+    # under the nix coreutils PATH; wc -c is portable.
+    size_of() { wc -c < "$1" | tr -d ' '; }
 
     # Skip if pg0 is not running — a skipped backup never triggers rotation.
     if ! "$PG_BIN/pg_isready" -h "$PG_HOST" -p "$PG_PORT" 2>/dev/null; then
@@ -65,7 +68,7 @@ let
       exit 1
     fi
 
-    SIZE=$(stat -f%z "$DUMP_FILE" 2>/dev/null || echo 0)
+    SIZE=$(size_of "$DUMP_FILE" 2>/dev/null || echo 0)
     log "Dump OK: $(echo "$SIZE" | awk '{printf "%.1f MB", $1/1048576}')"
 
     # Rotation: keep newest MAX_COUNT, then prune by size up to MAX_SIZE_BYTES,
@@ -87,7 +90,7 @@ let
 
     total=0
     for f in hindsight-auto-*.dump; do
-      [ -e "$f" ] && total=$(( total + $(stat -f%z "$f" 2>/dev/null || echo 0) ))
+      [ -e "$f" ] && total=$(( total + $(size_of "$f" 2>/dev/null || echo 0) ))
     done
 
     if (( total > MAX_SIZE_BYTES )); then
@@ -98,7 +101,7 @@ let
       for f in $prune_list; do
         if (( total <= MAX_SIZE_BYTES )); then break; fi
         if [ -e "$f" ]; then
-          sz=$(stat -f%z "$f" 2>/dev/null || echo 0)
+          sz=$(size_of "$f" 2>/dev/null || echo 0)
           rm -f "$f" || true
           total=$(( total - sz ))
           log "ROTATE (size): removed $f"
