@@ -19,6 +19,13 @@
     environment = {
       NB_MANAGEMENT_URL = "https://netbird.marceloborges.dev";
       NB_HOSTNAME = "matrix";
+      # Post-quantum (Rosenpass, permissive para nao partir a ligacao ao
+      # netbird-proxy se ele migrar para ML-KEM). O daemon do nixpkgs ainda
+      # vem abaixo do 0.85, sem ML-KEM; quando o pacote chegar la, trocar
+      # estas duas linhas por NB_ENABLE_PQ_MLKEM=true e comecar a migracao
+      # oficial (permissive em tudo -> ML-KEM -> desligar Rosenpass).
+      NB_ENABLE_ROSENPASS = "true";
+      NB_ROSENPASS_PERMISSIVE = "true";
     };
   };
 
