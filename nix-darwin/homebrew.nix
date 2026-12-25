@@ -17,6 +17,7 @@
     };
     taps = [
       "steipete/tap"
+      "crmne/tap"
     ];
     brews = [
       "imagemagick"
@@ -48,6 +49,9 @@
       "messenger"
       "telegram"
       "spotify"
+
+      # native Rust client from crmne/tap; playback needs Spotify Premium
+      "spotifast"
 
       "shottr"
       "orbstack"
