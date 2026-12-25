@@ -22,7 +22,11 @@ in
 {
   systemd.services.netbird-mesh-watchdog = {
     description = "Restart netbird-client and caddy when the mesh connection drops";
-    path = [ pkgs.docker pkgs.coreutils pkgs.gnugrep ];
+    path = [
+      pkgs.docker
+      pkgs.coreutils
+      pkgs.gnugrep
+    ];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = check;
