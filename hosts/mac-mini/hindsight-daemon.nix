@@ -20,6 +20,36 @@ let
   };
 in
 {
+  # Copytruncate log rotation for the two launchd-owned daemon logs.
+  # The daemon keeps its stdout FD open forever, so renaming (newsyslog) would
+  # make it keep writing into the rotated inode. We snapshot then truncate the
+  # live inode instead: no signal, no daemon restart, at most a few lines lost
+  # between cp and truncate. .1 is overwritten wholesale each rotation, so disk
+  # is capped at roughly size-threshold x 2 plus one day of growth.
+  launchd.user.agents.hindsight-logrotate = {
+    script = ''
+      min_bytes=$((64 * 1024 * 1024))
+      for f in launchd.out.log launchd.err.log; do
+        p="${cfg.logDir}/$f"
+        [ -f "$p" ] || continue
+        size=$(/usr/bin/stat -f%z "$p" 2>/dev/null || echo 0)
+        if [ "$size" -gt "$min_bytes" ]; then
+          /bin/cp "$p" "$p.1" && : > "$p"
+        fi
+      done
+    '';
+    serviceConfig = {
+      Label = "io.hindsight.hermes-logrotate";
+      # After the 03:30 Hindsight dump, before daytime load.
+      StartCalendarInterval = [
+        {
+          Hour = 4;
+          Minute = 40;
+        }
+      ];
+    };
+  };
+
   launchd.user.agents.hindsight-daemon = {
     script = ''
       export HINDSIGHT_API_DATABASE_URL="pg0://hindsight-embed-hermes"
