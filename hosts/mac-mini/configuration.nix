@@ -43,6 +43,9 @@
     ./jellyfin.nix
     # DateCreated fixer for the NFS media tree (5 min, replaces the Hermes cron)
     ./jellyfin-dates.nix
+    # Keep the nas-media autofs mount resident: an idle unmount hands library
+    # scans an empty directory and they purge the libraries (2026-12-28 x2)
+    ./nas-media-keepalive.nix
     # Vigia da caixa Gmail (poll de 20 s sobre history.list, fila + triagem)
     ./gmail-watch.nix
     # Chromium dedicado ao Hermes (CDP :9222, perfil ~/.chrome-hermes)
