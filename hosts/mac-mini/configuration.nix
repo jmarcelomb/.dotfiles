@@ -56,6 +56,8 @@
     # Keep macOS Accessibility / Automation grants alive across rebuilds
     # (tool-runner python moves on every Hermes toolchain update)
     ./tcc-accessibility.nix
+    # Life dashboard: web app para o telemóvel (plugin life-dashboard)
+    ./life-dashboard-web.nix
   ];
 
   # Host-specific configuration
