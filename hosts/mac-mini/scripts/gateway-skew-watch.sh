@@ -56,6 +56,7 @@ mkdir -p "$(dirname "$LOG")" "$STATE"
 
 # --- disk side ------------------------------------------------------------
 disk_rev=$(git -C "$CHECKOUT" rev-parse --short HEAD 2>/dev/null) || { log "SKIP no-checkout"; exit 0; }
+disk_full=$(git -C "$CHECKOUT" rev-parse HEAD 2>/dev/null)
 if [ -n "$(git -C "$CHECKOUT" status --porcelain 2>/dev/null)" ]; then
   log "SKEW wait tree-dirty disk=$disk_rev"; exit 0
 fi
@@ -88,9 +89,9 @@ boot_epoch=$(( now - elapsed ))
 boot_date=$(date -r "$boot_epoch" '+%Y-%m-%d %H:%M:%S %z' 2>/dev/null) || {
   log "SKIP boot-date pid=$gw_pid"; exit 0
 }
-boot_rev=$(git -C "$CHECKOUT" rev-list -1 --before="$boot_date" HEAD 2>/dev/null | cut -c1-10)
+boot_rev=$(git -C "$CHECKOUT" rev-list -1 --before="$boot_date" HEAD 2>/dev/null)
 [ -n "$boot_rev" ] || boot_rev=unknown
-if [ "$boot_rev" = "$disk_rev" ]; then
+if [ "$boot_rev" = "$disk_full" ]; then
   log "CLEAN boot=$disk_rev"; exit 0
 fi
 log "SKEW detected boot=$boot_rev disk=$disk_rev"
